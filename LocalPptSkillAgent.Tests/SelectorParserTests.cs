@@ -15,11 +15,34 @@ namespace LocalPptSkillAgent.Tests
         [InlineData("@after:5 追加", "@after:5", "insert_after")]
         [InlineData("@before:2 追加", "@before:2", "insert_before")]
         [InlineData("@figures", "@figures", "figures")]
+        [InlineData("user@all.example.org を翻訳して", "@current", "current")]
+        [InlineData("@alliance @3を校閲して", "@3", "slide")]
+        [InlineData("@1\t-\t4 要約", "@1-4", "slide_range")]
+        [InlineData("連絡先 user@123.net @selected", "@selected", "selected")]
         public void ParsesSelectors(string input, string raw, string type)
         {
             var result = _parser.Parse(input);
             Assert.Equal(raw, result.Raw);
             Assert.Equal(type, result.Type);
+        }
+
+        [Fact]
+        public void UserSelectionWinsOverSuggestedScope()
+        {
+            Assert.Equal("@current", _parser.ResolveTarget("@current 要約", "@all"));
+            Assert.Equal("@2-4", _parser.ResolveTarget("@2 - 4 要約", "@all"));
+            Assert.Equal("@current", _parser.ResolveTarget("要約", "@all extra"));
+            Assert.Equal("@current", _parser.ResolveTarget("要約", "@0"));
+            Assert.Equal("@all", _parser.ResolveTarget("要約", " @all "));
+        }
+
+        [Theory]
+        [InlineData("@3を校閲して", "@selected を校閲して")]
+        [InlineData("@1 - 4\t翻訳", "@selected 翻訳")]
+        [InlineData("@someone に連絡", "@selected @someone に連絡")]
+        public void ChangingTargetPreservesInstruction(string input, string expected)
+        {
+            Assert.Equal(expected, SelectorParser.WithLeadingSelector(input, "@selected"));
         }
 
         [Fact]

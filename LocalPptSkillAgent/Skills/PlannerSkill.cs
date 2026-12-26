@@ -33,7 +33,9 @@ namespace LocalPptSkillAgent.Skills
         {
             if (!KnownIntents.Contains(intent ?? string.Empty, StringComparer.OrdinalIgnoreCase)) intent = "chat";
             intent = intent.ToLowerInvariant();
-            if (targetRaw == "@current" && (intent == "deck_summary" || intent == "deck_qa") && Has(instruction, "デッキ", "資料全体", "プレゼン全体", "全スライド")) targetRaw = "@all";
+            if (targetRaw == "@current" && !SelectorParser.HasSelector(instruction)
+                && (intent == "deck_summary" || intent == "deck_qa")
+                && Has(instruction, "デッキ", "資料全体", "プレゼン全体", "全スライド")) targetRaw = "@all";
             var result = new PlannerResult
             {
                 Target = targetRaw, Intent = intent, Instruction = instruction,

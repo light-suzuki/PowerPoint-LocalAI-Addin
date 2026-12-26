@@ -88,7 +88,7 @@ namespace LocalPptSkillAgent.Services
                 if (string.IsNullOrWhiteSpace(intent) || !EscalationIntents.Contains(intent, StringComparer.OrdinalIgnoreCase))
                     return keywordPlan;
 
-                var target = SafeTarget((string)parsed["target"], text);
+                var target = _selectors.ResolveTarget(text, (string)parsed["target"]);
                 var upgraded = PlannerSkill.BuildResult(intent, target, text);
                 upgraded.Explanation = $"(自動判定) {upgraded.Explanation}";
                 return upgraded;
@@ -99,16 +99,6 @@ namespace LocalPptSkillAgent.Services
                 DiagnosticLogService.Error("llm_router_fallback", ex);
                 return keywordPlan;
             }
-        }
-
-        private string SafeTarget(string fromLlm, string userText)
-        {
-            // ユーザーが明示した@セレクタを最優先。LLMのtargetは@始まりで構文が通る場合だけ採用。
-            var explicitSelector = _selectors.Parse(userText);
-            if (userText.IndexOf(explicitSelector.Raw, StringComparison.OrdinalIgnoreCase) >= 0 && explicitSelector.Raw != "@current") return explicitSelector.Raw;
-            if (string.IsNullOrWhiteSpace(fromLlm) || !fromLlm.Trim().StartsWith("@")) return "@current";
-            try { return _selectors.Parse(fromLlm.Trim()).Raw; }
-            catch { return "@current"; }
         }
 
         private static string Truncate(string value, int maxChars) => string.IsNullOrEmpty(value) || value.Length <= maxChars ? value : value.Substring(0, maxChars) + "…";
