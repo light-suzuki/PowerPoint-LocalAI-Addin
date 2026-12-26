@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using LocalPptSkillAgent.Models;
+using LocalPptSkillAgent.Services;
 
 namespace LocalPptSkillAgent.UI
 {
@@ -207,9 +208,7 @@ namespace LocalPptSkillAgent.UI
             Theme.StyleChip(chip);
             chip.Click += (s, e) =>
             {
-                var text = _input.Text.TrimStart();
-                if (text.StartsWith("@")) { var firstSpace = text.IndexOf(' '); text = firstSpace < 0 ? string.Empty : text.Substring(firstSpace + 1); }
-                _input.Text = selector + " " + text;
+                _input.Text = SelectorParser.WithLeadingSelector(_input.Text, selector);
                 _input.SelectionStart = _input.TextLength;
                 _input.Focus();
             };

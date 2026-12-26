@@ -6,12 +6,34 @@ namespace LocalPptSkillAgent.Services
 {
     public class SelectorParser
     {
-        private static readonly Regex Selector = new Regex(@"@(current|selected|all|figures|text|notes|slide:\d+|after:\d+|before:\d+|\d+(?:\s*-\s*\d+)?)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex Selector = new Regex(
+            @"(?<![a-z0-9_.+@-])@(current|selected|all|figures|text|notes|slide:\d+|after:\d+|before:\d+|\d+(?:\s*-\s*\d+)?)(?![a-z0-9_]|[.-][a-z0-9])",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+        public static bool HasSelector(string input) => Selector.IsMatch(input ?? string.Empty);
+
+        public static string WithLeadingSelector(string input, string selector)
+        {
+            var text = (input ?? string.Empty).TrimStart();
+            var match = Selector.Match(text);
+            if (match.Success && match.Index == 0) text = text.Substring(match.Length).TrimStart();
+            return selector + " " + text;
+        }
+
+        public string ResolveTarget(string userText, string suggested)
+        {
+            if (HasSelector(userText)) return Parse(userText).Raw;
+            var text = (suggested ?? string.Empty).Trim();
+            var match = Selector.Match(text);
+            if (!match.Success || match.Length != text.Length) return "@current";
+            try { return Parse(text).Raw; }
+            catch (FormatException) { return "@current"; }
+        }
 
         public TargetSelector Parse(string input)
         {
             var match = Selector.Match(input ?? string.Empty);
-            var raw = match.Success ? match.Value.Replace(" ", string.Empty) : "@current";
+            var raw = match.Success ? Regex.Replace(match.Value, @"\s+", string.Empty) : "@current";
             var token = raw.Substring(1).ToLowerInvariant();
             var result = new TargetSelector { Raw = raw };
             if (token == "current") result.Type = "current";
