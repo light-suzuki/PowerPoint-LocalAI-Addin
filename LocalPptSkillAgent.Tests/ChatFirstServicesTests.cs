@@ -44,6 +44,7 @@ namespace LocalPptSkillAgent.Tests
         [InlineData("@all 英語に翻訳して", "@all", "translate", false, false)]
         [InlineData("このデッキを要約して", "@all", "deck_summary", false, false)]
         [InlineData("@current このデッキ内の結果を要約して", "@current", "deck_summary", false, false)]
+        [InlineData("@3PowerPointデッキを要約して", "@3", "deck_summary", false, false)]
         [InlineData("user@all.example.org を翻訳して", "@current", "translate", false, false)]
         [InlineData("メンデル遺伝の法則を説明する3枚のスライド作って", "@current", "slide_generate", false, false)]
         public void PlannerRoutesNaturalLanguage(string input, string target, string intent, bool vision, bool mcp)

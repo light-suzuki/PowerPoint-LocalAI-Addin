@@ -7,7 +7,7 @@ namespace LocalPptSkillAgent.Services
     public class SelectorParser
     {
         private static readonly Regex Selector = new Regex(
-            @"(?<![a-z0-9_.+@-])@(current|selected|all|figures|text|notes|slide:\d+|after:\d+|before:\d+|\d+(?:\s*-\s*\d+)?)(?![a-z0-9_]|[.-][a-z0-9])",
+            @"(?<![a-z0-9_.+@-])@(?:(?:current|selected|all|figures|text|notes)(?![a-z0-9_]|[.-][a-z0-9])|(?:slide:|after:|before:)\d+|\d+(?:\s*-\s*\d+)?)",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
         public static bool HasSelector(string input) => Selector.IsMatch(input ?? string.Empty);

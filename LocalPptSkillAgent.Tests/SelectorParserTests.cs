@@ -18,6 +18,8 @@ namespace LocalPptSkillAgent.Tests
         [InlineData("user@all.example.org を翻訳して", "@current", "current")]
         [InlineData("@alliance @3を校閲して", "@3", "slide")]
         [InlineData("@1\t-\t4 要約", "@1-4", "slide_range")]
+        [InlineData("@2 - 4AIの説明を翻訳して", "@2-4", "slide_range")]
+        [InlineData("@slide:42API仕様を翻訳して", "@slide:42", "slide")]
         [InlineData("連絡先 user@123.net @selected", "@selected", "selected")]
         public void ParsesSelectors(string input, string raw, string type)
         {
